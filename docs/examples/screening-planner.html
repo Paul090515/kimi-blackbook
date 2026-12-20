@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>星桥短片节 · 排片复算器</title>
+<style>
+:root{color-scheme:dark;--bg:#171719;--panel:#202023;--panel2:#28282c;--ink:#f5f0e5;--muted:#aaa7a1;--gold:#FFCD64;--line:#3a3939;--bad:#ff8b7c;--good:#9be0bb}
+*{box-sizing:border-box}
+body{margin:0;min-width:0;min-height:100vh;background:radial-gradient(ellipse at 50% -16%,#3c3322 0,#171719 58%);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(100% - 32px,960px);margin:0 auto;padding:42px 0 60px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.eyebrow{margin:0 0 8px;color:var(--gold);font-size:.83rem;letter-spacing:.16em}
+h1{margin:0;font-size:clamp(1.8rem,5vw,3.2rem);line-height:1.16;letter-spacing:-.03em}
+.lead{max-width:620px;color:#cbc6bc;margin:14px 0 0}
+.badge{flex:none;border:1px solid #76623b;border-radius:99px;padding:7px 12px;color:var(--gold);font-size:.82rem;white-space:nowrap}
+section{margin-top:24px;padding:22px;border:1px solid var(--line);border-radius:18px;background:#202023eF}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+h2{font-size:1.1rem;margin:0}
+.hint{color:var(--muted);font-size:.87rem}
+.films{display:grid;gap:10px}
+.film{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(112px,170px) minmax(138px,185px);align-items:center;gap:12px;padding:13px 14px;border:1px solid #39383a;border-radius:12px;background:var(--panel2)}
+.num{color:var(--gold);font:700 1rem/1 ui-monospace,monospace}
+.title{font-weight:650;min-width:0;overflow-wrap:anywhere}
+.dur{display:flex;align-items:center;justify-content:flex-end;gap:6px;color:var(--muted);white-space:nowrap}
+input{width:4.1rem;min-height:42px;padding:7px 8px;border:1px solid #625c51;border-radius:9px;background:#141416;color:var(--ink);font:600 1rem/1.2 ui-monospace,SFMono-Regular,monospace;text-align:center;font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.starts{text-align:right;color:#ddd5c5;font-size:.9rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.starts strong{color:var(--gold);font-weight:650}
+.fixed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.control{min-width:0;border:1px solid #39383a;background:var(--panel2);border-radius:12px;padding:14px}
+.control label{display:block;font-weight:620;margin-bottom:6px}
+.control p{margin:0 0 12px;color:var(--muted);font-size:.84rem}
+.time-inputs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.time-inputs input{width:4.25rem}
+.unit{font-size:.82rem;color:var(--muted)}
+.results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.metric{min-width:0;border:1px solid #3c3933;background:#242321;border-radius:12px;padding:14px}
+.metric span{display:block;color:var(--muted);font-size:.82rem}
+.metric output{display:block;margin-top:6px;color:var(--gold);font:700 clamp(1.25rem,3vw,1.75rem)/1.15 ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.status{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:#302a1e;color:var(--gold);font-weight:600}
+.status[data-kind="ok"]{background:#18271f;color:var(--good)}
+.status[data-kind="bad"],.status[data-kind="error"]{background:#34201e;color:var(--bad)}
+button{min-height:44px;border:1px solid #73623d;border-radius:10px;background:var(--gold);color:#201a10;padding:9px 14px;font-family:inherit;font-size:.94rem;line-height:1.25;font-weight:650;cursor:pointer}
+button:hover{filter:brightness(1.06)}
+button.secondary{border-color:#605b52;background:#29282a;color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.foot{color:var(--muted);font-size:.84rem;margin:17px 2px 0}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:700px){main{padding-top:28px}.top{display:block}.badge{display:inline-block;margin-top:14px}.fixed{grid-template-columns:1fr 1fr}.results{grid-template-columns:repeat(2,minmax(0,1fr))}.film{grid-template-columns:34px minmax(0,1fr) auto;gap:9px}.starts{grid-column:2/4;text-align:left;padding-left:0}.dur{grid-column:3;grid-row:1}}
+@media(max-width:380px){main{width:calc(100% - 20px);padding-top:22px}section{padding:15px;border-radius:14px}.fixed{grid-template-columns:1fr}.film{grid-template-columns:28px minmax(0,1fr) auto;padding:11px 9px;gap:7px}.dur{gap:4px}.dur input{width:3.5rem}.starts{font-size:.82rem}.hint{font-size:.78rem}.metric{padding:11px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<div><p class="eyebrow">星桥短片节　/　内部筹备工具</p><h1>排片复算器</h1><p class="lead">改动片长或映后交流，立即复算开始时间和预计结束。所有示例均为虚构内容。</p></div>
+<span class="badge">本地计算 · 不保存资料</span>
+</header>
+<section aria-labelledby="films-title">
+<div class="section-head"><h2 id="films-title">三部短片</h2><span class="hint">片长可编辑，分钟 0–180，秒 0–59</span></div>
+<div class="films">
+<div class="film"><span class="num">01</span><label class="title" for="film1min">桥下的回声</label><div class="dur"><input id="film1min" type="number" min="0" max="180" step="1" value="12" inputmode="numeric" aria-label="桥下的回声分钟"><span>分</span><input id="film1sec" type="number" min="0" max="59" step="1" value="40" inputmode="numeric" aria-label="桥下的回声秒"><span>秒</span></div><div class="starts">预计开始 <strong id="film1start">--:--:--</strong></div></div><div class="film"><span class="num">02</span><label class="title" for="film2min">末班船</label><div class="dur"><input id="film2min" type="number" min="0" max="180" step="1" value="16" inputmode="numeric" aria-label="末班船分钟"><span>分</span><input id="film2sec" type="number" min="0" max="59" step="1" value="35" inputmode="numeric" aria-label="末班船秒"><span>秒</span></div><div class="starts">预计开始 <strong id="film2start">--:--:--</strong></div></div><div class="film"><span class="num">03</span><label class="title" for="film3min">屋顶的信</label><div class="dur"><input id="film3min" type="number" min="0" max="180" step="1" value="9" inputmode="numeric" aria-label="屋顶的信分钟"><span>分</span><input id="film3sec" type="number" min="0" max="59" step="1" value="50" inputmode="numeric" aria-label="屋顶的信秒"><span>秒</span></div><div class="starts">预计开始 <strong id="film3start">--:--:--</strong></div></div>
+</div>
+</section>
+<section aria-labelledby="fixed-title">
+<div class="section-head"><h2 id="fixed-title">固定安排</h2><span class="hint">开场与换片时间计入结束时间</span></div>
+<div class="fixed">
+<div class="control"><label for="opening-duration">开场介绍</label><p>影片开始前固定 5 分钟</p><div class="time-inputs"><output id="opening-duration" class="unit" aria-label="固定开场时长">05:00</output></div></div>
+<div class="control"><label for="transition-duration">换片间隔</label><p>影片之间各 90 秒，共两次</p><div class="time-inputs"><output id="transition-duration" class="unit" aria-label="两次换片间隔">90 秒 × 2</output></div></div>
+<div class="control"><label for="starttime-output">开始时间</label><p>19:00 开始，20:00 结束</p><div class="time-inputs"><output id="starttime-output" class="unit" aria-label="固定场次时间">19:00:00 → 20:00:00</output></div></div>
+</div>
+</section>
+<section aria-labelledby="discussion-title">
+<div class="section-head"><h2 id="discussion-title">映后交流</h2><span class="hint">目标结束 20:00，可编辑 0–60 分钟</span></div>
+<div class="time-inputs"><input id="discussionmin" type="number" min="0" max="60" step="1" value="15" aria-label="映后交流分钟"><span class="unit">分</span><input id="discussionsec" type="number" min="0" max="59" step="1" value="0" aria-label="映后交流秒"><span class="unit">秒</span></div>
+</section>
+<section aria-labelledby="result-title">
+<div class="section-head"><h2 id="result-title">实时复算</h2><span class="hint">从开场到映后交流结束</span></div>
+<div class="results">
+<div class="metric"><span>影片总长</span><output id="films-total">--:--</output></div>
+<div class="metric"><span>当前预计结束</span><output id="estimated-end">--:--:--</output></div>
+<div class="metric"><span>与 20:00 目标对比</span><output id="delta">--</output></div>
+<div class="metric"><span>可保留的最长交流</span><output id="max-discussion">--:--</output></div>
+</div>
+<p id="status" class="status" role="status" aria-live="polite" data-kind="ok">正在读取排片。</p>
+<div class="actions"><button id="use-max" type="button">采用最长交流时长</button><button id="restore-example" class="secondary" type="button">恢复示例</button></div>
+</section>
+<p class="foot">本页只在当前浏览器中计算，不上传、不联网、不保存。时长与场地要求请以主办方确认结果为准。</p>
+</main>
+<script>(()=>{"use strict";
+const defaults={films:[[12,40],[16,35],[9,50]],discussion:[15,0]};
+const filmIds=defaults.films.map((_,i)=>["film"+(i+1)+"min","film"+(i+1)+"sec"]);
+const discussionIds=["discussionmin","discussionsec"];
+const $=id=>document.getElementById(id),status=$("status"),inputs=[...filmIds.flat(),...discussionIds];
+function validPart(id,max){const el=$(id),v=el.value.trim();return v!==""&&/^[0-9]+$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>=0&&Number(v)<=max?Number(v):null}
+function pair(ids,maxMinutes,allowZero=false){const m=validPart(ids[0],maxMinutes),s=validPart(ids[1],59);if(m===null||s===null)return null;const total=m*60+s;return (allowZero||total>0)&&total<=maxMinutes*60?total:null}
+function duration(n){n=Math.max(0,Math.floor(n));return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+function clock(seconds){const day=Math.floor(seconds/86400),n=((seconds%86400)+86400)%86400,h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=String(n%60).padStart(2,"0");return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+s+(day?"（次日）":"")}
+function setStatus(text,kind){status.textContent=text;status.dataset.kind=kind}
+function clearInvalid(){$("films-total").textContent="—";$("estimated-end").textContent="—";$("delta").textContent="—";$("max-discussion").textContent="—";for(let i=1;i<=3;i++)$("film"+i+"start").textContent="—";$("use-max").disabled=true}
+function calculate(){
+ const films=filmIds.map(x=>pair(x,180)),discussion=pair(discussionIds,60,true);
+ if(films.some(x=>x===null)||discussion===null){clearInvalid();setStatus("输入无效。每部影片须大于 0 且不超过 180:00，交流须为 0:00 至 60:00。分钟和秒都需为整数，秒数为 0–59。","error");return null}
+ const opening=300,transition=90,start=19*3600,target=20*3600,sum=films.reduce((a,b)=>a+b,0),fixed=opening+sum+transition*2,available=target-start-fixed;
+ $("films-total").textContent=duration(sum);let cursor=start+opening;
+ films.forEach((length,i)=>{$("film"+(i+1)+"start").textContent=clock(cursor);cursor+=length;if(i<2)cursor+=transition});
+ const end=start+fixed+discussion;$("estimated-end").textContent=clock(end);
+ if(available<0){$("delta").textContent="固定部分超时 "+duration(-available);$("delta").style.color="var(--bad)";$("max-discussion").textContent="不可排入";$("use-max").disabled=true;setStatus("影片、开场和换片已经超过 20:00，缩短交流也无法排入。","bad");return {available,max:0}}
+ const diff=end-target,max=available;
+ if(diff>0){$("delta").textContent="超时 "+duration(diff);$("delta").style.color="var(--bad)"}else if(diff<0){$("delta").textContent="余量 "+duration(-diff);$("delta").style.color="var(--good)"}else{$("delta").textContent="正好";$("delta").style.color="var(--good)"}
+ $("max-discussion").textContent=duration(max);$("use-max").disabled=false;
+ if(diff>0)setStatus("超时。采用最长交流时间后可在 20:00 结束。","bad");else if(diff<0)setStatus("当前安排在目标前结束。还可交流 "+duration(-diff)+"。","ok");else setStatus("当前安排正好在 20:00 结束。","ok");
+ return {available,max};
+}
+function restore(){filmIds.forEach((ids,i)=>ids.forEach((id,j)=>$(id).value=defaults.films[i][j]));discussionIds.forEach((id,i)=>$(id).value=defaults.discussion[i]);calculate()}
+inputs.forEach(id=>$(id).addEventListener("input",calculate));
+$("use-max").addEventListener("click",()=>{const r=calculate();if(!r||r.available<0)return;$(discussionIds[0]).value=String(Math.floor(r.max/60));$(discussionIds[1]).value=String(r.max%60);calculate()});
+$("restore-example").addEventListener("click",restore);
+restore();
+})();</script>
+</body>
+</html>

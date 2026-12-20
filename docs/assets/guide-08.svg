@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="396" viewBox="0 0 760 396" role="img" aria-labelledby="label">
+<title id="label">星桥短片节海报校样，供逐项核对</title>
+<rect width="760" height="396" rx="18" fill="#18181b"/>
+<g font-family="PingFang SC,Microsoft Yahei,sans-serif" fill="#fff8e8" font-weight="600">
+<text x="40" y="64" font-size="43" letter-spacing="3">星桥短片节</text>
+<path transform="translate(289 36) scale(1.5)" fill="#ffce71" d="M0 -10Q1 -1 10 0Q1 1 0 10Q-1 1 -10 0Q-1 -1 0 -10"/><path transform="translate(311 53) scale(0.8)" fill="#ffce71" d="M0 -10Q1 -1 10 0Q1 1 0 10Q-1 1 -10 0Q-1 -1 0 -10"/>
+<rect x="599" y="24" width="120" height="50" rx="25" fill="none" stroke="#ffd47c" stroke-width="2"/>
+<text x="659" y="59" text-anchor="middle" font-size="27" fill="#ffd47c">校 样</text>
+<g font-size="28" fill="#ffd47c"><text x="42" y="122">小厅 B</text><text x="253" y="122">18:40 入场</text><text x="718" y="122" text-anchor="end">19:00 开始</text></g>
+<path d="M42 151H718M42 367H718" stroke="#ffcf70" stroke-width="8" stroke-dasharray="12 9"/>
+<g transform="translate(0 207)"><text x="43" font-size="24" fill="#ffcf70">01</text><text x="133" font-size="30">《桥下的回声》</text><text x="718" text-anchor="end" font-size="32" font-family="Menlo,monospace">13:10</text></g>
+<g transform="translate(0 271)"><text x="43" font-size="24" fill="#ffcf70">02</text><text x="133" font-size="30">《末班船》</text><text x="718" text-anchor="end" font-size="32" font-family="Menlo,monospace">16:35</text></g>
+<g transform="translate(0 335)"><text x="43" font-size="24" fill="#ffcf70">03</text><text x="133" font-size="30">《屋顶的风》</text><text x="718" text-anchor="end" font-size="32" font-family="Menlo,monospace">09:50</text></g>
+</g></svg>
