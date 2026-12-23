@@ -1,5 +1,7 @@
 # Kimi 使用说明黑皮书
 
+<img src="assets/brand.svg" alt="Kimi 图标" width="88" height="88">
+
 初版 · 1.0 · 网页版 · App · Kimi Work · 2026 年 12 月 20 日核查
 
 ## 多出来的两分零五秒
